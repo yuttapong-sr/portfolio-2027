@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Award, Briefcase, CheckCircle2, GraduationCap, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Award, Briefcase, CheckCircle2, GraduationCap } from 'lucide-react';
+import ProjectDetailPage from './components/ProjectDetailPage';
 import {
   profileData,
+  backgroundData,
   statsData,
   skillsBarData,
   responsibilitiesData,
@@ -18,11 +20,47 @@ const sectionsList = [
   { id: 'study', label: 'Study Plan' }
 ];
 
+function readProjectFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('project');
+}
+
 function App() {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectId, setSelectedProjectId] = useState(() => readProjectFromUrl());
   const [activeSection, setActiveSection] = useState('home');
 
+  const selectedProject = useMemo(
+    () => projectsData.find((p) => String(p.id) === String(selectedProjectId)) || null,
+    [selectedProjectId]
+  );
+
   useEffect(() => {
+    const onPopState = () => setSelectedProjectId(readProjectFromUrl());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openProjectPage = (project) => {
+    const nextId = String(project.id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('project', nextId);
+    window.history.pushState({ projectId: nextId }, '', url.toString());
+    setSelectedProjectId(nextId);
+  };
+
+  const handleBackToWork = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('project');
+    window.history.pushState({}, '', url.toString());
+    setSelectedProjectId(null);
+    requestAnimationFrame(() => {
+      document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  };
+
+  useEffect(() => {
+    if (selectedProject) return;
+
     const revealEls = document.querySelectorAll('.reveal-item');
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -53,229 +91,443 @@ function App() {
       revealObserver.disconnect();
       sectionObserver.disconnect();
     };
-  }, []);
+  }, [selectedProject]);
 
   return (
     <div style={{ width: '100%', minHeight: '100vh' }}>
       {/* Top Header */}
-      <nav style={{ position: 'sticky', top: 0, zIndex: 100, background: 'rgba(248, 249, 255, 0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--line-soft)' }}>
-        <div className="slide-wrap" style={{ height: '72px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <a href="#home" style={{ textDecoration: 'none', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '0.04em' }} className="grad-text">
+      <nav style={{ position: 'sticky', top: 0, zIndex: 100, background: 'rgba(248, 249, 255, 0.72)', backdropFilter: 'blur(10px)' }}>
+        <div style={{ width: '100%', padding: '0 28px', height: '72px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <a
+            href="#home"
+            onClick={(e) => {
+              if (selectedProject) {
+                e.preventDefault();
+                handleBackToWork();
+              }
+            }}
+            style={{ textDecoration: 'none', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '0.04em' }}
+            className="grad-text"
+          >
             {profileData.brand}
           </a>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '24px', fontSize: '0.92rem', flexWrap: 'wrap' }}>
-            <a href="#about" style={{ textDecoration: 'none', color: 'var(--ink-secondary)', fontWeight: 500 }}>ภาระงาน</a>
-            <a href="#work" style={{ textDecoration: 'none', color: 'var(--ink-secondary)', fontWeight: 500 }}>ผลงาน</a>
-            <a href="#training" style={{ textDecoration: 'none', color: 'var(--ink-secondary)', fontWeight: 500 }}>การอบรม</a>
-            <a href="#study" style={{ textDecoration: 'none', color: 'var(--brand-blue)', fontWeight: 700 }}>แผนเรียน ป.โท</a>
+
+          {/* Status Pill มุมขวาบน */}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255, 255, 255, 0.9)', border: '1px solid var(--line-soft)', padding: '6px 14px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-secondary)', boxShadow: '0 4px 12px rgba(59, 91, 253, 0.06)' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '999px', backgroundColor: '#10b981', boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.2)' }} />
+            <span>PORTFOLIO PRESENTATION • 2027</span>
           </div>
         </div>
       </nav>
 
-      {/* Right Side Presentation Indicator */}
-      <aside className="side-dots" aria-label="Section navigation">
-        {sectionsList.map((sec) => (
-          <a
-            key={sec.id}
-            href={`#${sec.id}`}
-            className={`side-dot-link ${activeSection === sec.id ? 'active' : ''}`}
-          >
-            <span>{sec.label}</span>
-            <span className="side-dot-circle" />
-          </a>
-        ))}
-      </aside>
-
-      {/* Slide 01: Hero Presentation */}
-      <header id="home" className="slide-section" style={{ minHeight: '88vh', textAlign: 'center' }}>
-        <div className="slide-wrap">
-          <div className="reveal-item is-visible">
-            <span className="section-tag">{profileData.badge}</span>
-            <h1 className="grad-text" style={{ fontSize: 'clamp(2.4rem, 5.6vw, 4.4rem)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.025em', margin: '12px auto 16px', maxWidth: '960px' }}>
-              {profileData.name}
-            </h1>
-            <p style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--ink-primary)', marginBottom: '6px' }}>
-              {profileData.role}
-            </p>
-            <p style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)', marginBottom: '24px' }}>
-              {profileData.department} • {profileData.organization}
-            </p>
-            <p style={{ maxWidth: '680px', margin: '0 auto 36px', fontSize: '1.05rem', color: 'var(--ink-secondary)' }}>
-              {profileData.tagline}
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
-              <a href="#work" className="btn-primary-grad">
-                ดูผลงานและระบบงาน <ArrowUpRight size={18} />
-              </a>
-              <a href="#study" className="btn-ghost-soft">
-                แผนการศึกษาต่อ ป.โท
-              </a>
-            </div>
-            <div style={{ marginTop: '56px', fontSize: '0.82rem', color: 'var(--ink-secondary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span>scroll to explore</span>
-              <ArrowDown size={14} />
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Slide 02: Role, Responsibilities & Stats */}
-      <section id="about" className="slide-section">
-        <div className="slide-wrap">
-          <div className="reveal-item">
-            <span className="section-tag">01 / WORK &amp; RESPONSIBILITIES</span>
-            <h2 className="section-heading">รายละเอียดการทำงานและภาระงาน</h2>
-            <p className="section-desc" style={{ marginBottom: '40px' }}>
-              ภาพรวมบทบาทการบริหารข้อมูลวิจัย ตัวชี้วัดยุทธศาสตร์ การพัฒนาระบบภายใน และการกำกับดูแลตามมาตรฐานคุณภาพ
-            </p>
-          </div>
-
-          <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '36px' }}>
-            {statsData.map((st, idx) => (
-              <div key={idx} className="motion-card" style={{ padding: '28px', textAlign: 'center' }}>
-                <div className="grad-text" style={{ fontSize: '2.4rem', fontWeight: 700, lineHeight: 1.1 }}>{st.value}</div>
-                <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', marginTop: '8px' }}>{st.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '22px' }}>
-            {responsibilitiesData.map((item) => (
-              <div key={item.code} className="motion-card" style={{ padding: '28px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                  <Briefcase size={20} color="#3b5bfd" />
-                  <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#7c4dff' }}>{item.code}</span>
-                </div>
-                <h3 style={{ fontSize: '1.12rem', color: 'var(--ink-primary)', marginBottom: '10px' }}>{item.title}</h3>
-                <p style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)' }}>{item.summary}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Slide 03: Selected Work */}
-      <section id="work" className="slide-section">
-        <div className="slide-wrap">
-          <div className="reveal-item">
-            <span className="section-tag">02 / SELECTED WORK</span>
-            <h2 className="section-heading">ผลงานและระบบงานที่พัฒนา</h2>
-            <p className="section-desc" style={{ marginBottom: '40px' }}>
-              คลิกที่การ์ดผลงานเพื่อเปิดดูรายละเอียดเชิงลึก โจทย์การทำงาน แนวทางแก้ไข และผลลัพธ์ที่ได้
-            </p>
-          </div>
-
-          <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
-            {projectsData.map((project, idx) => (
-              <article
-                key={project.id}
-                onClick={() => setSelectedProject(project)}
-                className="motion-card"
-                style={{ padding: '30px', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+      {selectedProject ? (
+        <ProjectDetailPage project={selectedProject} onBack={handleBackToWork} />
+      ) : (
+        <>
+          {/* Right Side Presentation Indicator */}
+          <aside className="side-dots" aria-label="Section navigation">
+            {sectionsList.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className={`side-dot-link ${activeSection === sec.id ? 'active' : ''}`}
               >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', color: '#3b5bfd' }}>
-                      {project.category}
-                    </span>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>0{idx + 1}</span>
-                  </div>
-                  <h3 style={{ fontSize: '1.3rem', color: 'var(--ink-primary)', marginBottom: '10px' }}>{project.title}</h3>
-                  <p style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', marginBottom: '20px' }}>{project.summary}</p>
-                </div>
-
-                <div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
-                    {project.tools.map((tool, i) => (
-                      <span key={i} style={{ background: 'var(--bg-tint)', color: '#3b5bfd', padding: '4px 10px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 600 }}>
-                        {tool}
-                      </span>
-                    ))}
-                  </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.92rem', fontWeight: 700, color: '#3b5bfd' }}>
-                    View Case Details <ArrowUpRight size={17} />
-                  </div>
-                </div>
-              </article>
+                <span>{sec.label}</span>
+                <span className="side-dot-circle" />
+              </a>
             ))}
-          </div>
-        </div>
-      </section>
+          </aside>
 
-      {/* Slide 04: Training & Core Competency */}
-      <section id="training" className="slide-section">
-        <div className="slide-wrap">
-          <div className="reveal-item">
-            <span className="section-tag">03 / TRAINING &amp; COMPETENCIES</span>
-            <h2 className="section-heading">การอบรมและการพัฒนาทักษะที่เกี่ยวข้อง</h2>
-            <p className="section-desc" style={{ marginBottom: '40px' }}>
-              หลักสูตรการเรียนรู้ด้านโปรแกรมมิ่ง วิทยาการข้อมูล การพัฒนาเว็บ และภาษาอังกฤษเพื่อเตรียมความพร้อมสู่ระดับปริญญาโท
-            </p>
-          </div>
+          {/* Slide 01: Hero Presentation */}
+          <header id="home" className="slide-section" style={{ minHeight: 'auto', paddingTop: '48px', paddingBottom: '88px', textAlign: 'center' }}>
+            <div className="slide-wrap">
+              <div className="reveal-item is-visible">
+                <span className="section-tag">{profileData.badge}</span>
 
-          <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '44px' }}>
-            {trainingsData.map((course, idx) => (
-              <div key={idx} className="motion-card" style={{ padding: '26px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                  <Award size={20} color="#7c4dff" />
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, background: 'var(--bg-tint)', color: '#3b5bfd', padding: '3px 10px', borderRadius: '999px' }}>
-                    {course.period}
-                  </span>
+                <h1
+                  className="grad-text"
+                  style={{
+                    fontSize: 'clamp(2.2rem, 4.8vw, 3.8rem)',
+                    fontWeight: 700,
+                    lineHeight: 1.38,
+                    paddingBottom: '6px',
+                    letterSpacing: '-0.015em',
+                    margin: '10px auto 12px',
+                    maxWidth: '980px'
+                  }}
+                >
+                  {profileData.name}
+                </h1>
+
+                <p style={{ fontSize: '1.22rem', fontWeight: 600, color: 'var(--ink-primary)', marginBottom: '4px', lineHeight: 1.5 }}>
+                  {profileData.role}
+                </p>
+                <p style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', marginBottom: '28px', lineHeight: 1.6 }}>
+                  {profileData.department} • {profileData.organization}
+                </p>
+
+                {/* 1. ข้อมูลส่วนตัว ประวัติการศึกษา และประวัติการทำงาน */}
+                {backgroundData && (
+                  <div
+                    className="two-col-grid"
+                    style={{ width: '100%', marginBottom: '24px', gap: '24px', textAlign: 'left' }}
+                  >
+                    {/* การ์ดข้อมูลทั่วไป & ประวัติการศึกษา */}
+                    <div className="motion-card" style={{ padding: '26px' }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0', color: '#3b5bfd', marginBottom: '14px' }}>
+                        ข้อมูลทั่วไป &amp; ประวัติการศึกษา
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px 14px', fontSize: '0.92rem', marginBottom: '16px' }}>
+                        {backgroundData.general?.map((g, i) => (
+                          <div key={i} style={{ background: 'var(--bg-page)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--line-soft)' }}>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>{g.label}</div>
+                            <strong style={{ color: 'var(--ink-primary)' }}>{g.value}</strong>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div style={{ display: 'grid', gap: '12px', borderTop: '1px solid var(--line-soft)', paddingTop: '16px' }}>
+                        {backgroundData.education?.map((ed, i) => (
+                          <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                            <span
+                              style={{
+                                flexShrink: 0,
+                                fontSize: '0.76rem',
+                                fontWeight: 700,
+                                color: '#7c4dff',
+                                background: 'var(--bg-tint)',
+                                padding: '3px 10px',
+                                borderRadius: '999px',
+                                marginTop: '2px'
+                              }}
+                            >
+                              {ed.period}
+                            </span>
+                            <div style={{ lineHeight: 1.45 }}>
+                              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--ink-primary)' }}>{ed.level}</div>
+                              {ed.program && (
+                                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#3b5bfd' }}>{ed.program}</div>
+                              )}
+                              <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{ed.institution}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* การ์ดประวัติการทำงาน & อายุงาน ณ ปัจจุบัน */}
+                    <div className="motion-card" style={{ padding: '26px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0', color: '#7c4dff', marginBottom: '14px' }}>
+                          ประวัติการทำงาน &amp; อายุงาน ณ ปัจจุบัน
+                        </div>
+
+                        <div style={{ display: 'grid', gap: '16px' }}>
+                          {backgroundData.experience?.map((exp, i) => (
+                            <div
+                              key={i}
+                              style={{
+                                paddingLeft: '14px',
+                                borderLeft: exp.current ? '3px solid #3b5bfd' : '2px solid var(--line-soft)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: '4px'
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  color: exp.current ? '#3b5bfd' : '#7c4dff',
+                                  background: exp.current ? 'var(--bg-tint)' : 'var(--bg-page)',
+                                  border: exp.current ? 'none' : '1px solid var(--line-soft)',
+                                  padding: '2px 10px',
+                                  borderRadius: '999px'
+                                }}
+                              >
+                                {exp.period}
+                              </span>
+
+                              <strong style={{ fontSize: '0.96rem', color: 'var(--ink-primary)', lineHeight: 1.45 }}>
+                                {exp.organization}
+                              </strong>
+
+                              {exp.subUnit && (
+                                <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
+                                  {exp.subUnit}
+                                </div>
+                              )}
+
+                              <div
+                                style={{
+                                  fontSize: '0.9rem',
+                                  fontWeight: 600,
+                                  color: exp.current ? '#3b5bfd' : 'var(--ink-secondary)',
+                                  lineHeight: 1.45
+                                }}
+                              >
+                                {exp.role}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {backgroundData.tenureSummary && (
+                        <div
+                          style={{
+                            paddingTop: '14px',
+                            marginTop: '16px',
+                            borderTop: '1px solid var(--line-soft)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: '8px',
+                            fontSize: '0.86rem'
+                          }}
+                        >
+                          <span style={{ color: 'var(--ink-secondary)' }}>
+                            ตำแหน่งปัจจุบัน: <strong style={{ color: '#3b5bfd' }}>{backgroundData.tenureSummary.currentRoleTenure}</strong>
+                          </span>
+                          <span style={{ color: 'var(--ink-secondary)' }}>
+                            รวม: <strong style={{ color: '#7c4dff' }}>{backgroundData.tenureSummary.totalTenure}</strong>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ marginTop: '28px', fontSize: '0.82rem', color: 'var(--ink-secondary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span>scroll to explore</span>
+                  <ArrowDown size={14} />
                 </div>
-                <h3 style={{ fontSize: '1.1rem', color: 'var(--ink-primary)', marginBottom: '6px' }}>{course.title}</h3>
-                <p style={{ fontSize: '0.86rem', fontWeight: 600, color: '#7c4dff', marginBottom: '8px' }}>{course.provider}</p>
-                <p style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>{course.detail}</p>
               </div>
-            ))}
-          </div>
+            </div>
+          </header>
 
-          {/* Proficiency Bars */}
-          <div className="reveal-item motion-card" style={{ padding: '32px' }}>
-            <h3 style={{ fontSize: '1.05rem', color: 'var(--ink-primary)', marginBottom: '20px' }}>สรุประดับความถนัดเชิงทักษะ</h3>
-            <div style={{ display: 'grid', gap: '18px' }}>
-              {skillsBarData.map((sk, idx) => (
-                <div key={idx}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', fontWeight: 600, marginBottom: '6px' }}>
-                    <span>{sk.name}</span>
-                    <span style={{ color: '#3b5bfd' }}>{sk.level}%</span>
+          {/* Slide 02: Role, Responsibilities & Stats */}
+          <section id="about" className="slide-section">
+            <div className="slide-wrap">
+              <div className="reveal-item">
+                <span className="section-tag">01 / WORK &amp; RESPONSIBILITIES</span>
+                <h2 className="section-heading">รายละเอียดการทำงานและภาระงาน</h2>
+                <p className="section-desc" style={{ marginBottom: '36px' }}>
+                  ขยายความจากภาระงานหลักทั้ง 4 ด้านในหน้า Intro สู่การปฏิบัติงานจริงด้านข้อมูลวิจัย ตัวชี้วัด ระบบสารสนเทศ และการรายงานตามรอบเวลา
+                </p>
+              </div>
+
+              <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+                {statsData.map((st, idx) => (
+                  <div key={idx} className="motion-card" style={{ padding: '24px', textAlign: 'center' }}>
+                    <div className="grad-text" style={{ fontSize: '2.3rem', fontWeight: 700, lineHeight: 1.15 }}>{st.value}</div>
+                    <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', marginTop: '6px' }}>{st.label}</div>
                   </div>
-                  <div style={{ width: '100%', height: '8px', borderRadius: '999px', background: 'var(--bg-tint)', overflow: 'hidden' }}>
-                    <div style={{ width: `${sk.level}%`, height: '100%', borderRadius: '999px', background: 'var(--brand-grad)', transition: 'width 1s var(--ease-smooth)' }} />
+                ))}
+              </div>
+
+              <div className="reveal-item two-col-grid" style={{ gap: '24px' }}>
+                {responsibilitiesData.map((item) => (
+                  <div key={item.code} className="motion-card" style={{ padding: '28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                        <Briefcase size={20} color="#3b5bfd" />
+                        <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#7c4dff' }}>ภาระงานที่ {item.code}</span>
+                      </div>
+                      <h3 style={{ fontSize: '1.15rem', color: 'var(--ink-primary)', marginBottom: '10px', lineHeight: 1.4 }}>{item.title}</h3>
+                      <p style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', lineHeight: 1.65, marginBottom: '18px' }}>{item.summary}</p>
+                    </div>
+
+                    <div style={{ paddingTop: '12px', borderTop: '1px solid var(--line-soft)', fontSize: '0.82rem', fontWeight: 600, color: '#3b5bfd' }}>
+                      {item.deliverable}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Slide 03: Selected Work */}
+          <section id="work" className="slide-section">
+            <div className="slide-wrap">
+              <div className="reveal-item">
+                <span className="section-tag">02 / SELECTED WORK</span>
+                <h2 className="section-heading">ผลงานและระบบงานที่พัฒนา</h2>
+                <p className="section-desc" style={{ marginBottom: '36px' }}>
+                  คัดสรรระบบงานที่พัฒนาขึ้นจริง คลิกที่การ์ดผลงานเพื่อเปิดดูรายละเอียดเชิงลึก โจทย์การทำงาน แนวทางแก้ไข และผลลัพธ์ที่ได้
+                </p>
+              </div>
+
+              <div className="reveal-item work-bento-grid">
+                {projectsData.map((project, idx) => (
+                  <article
+                    key={project.id}
+                    onClick={() => openProjectPage(project)}
+                    className="motion-card work-bento-card"
+                    style={{ padding: '26px', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: '#3b5bfd' }}>
+                          {project.category}
+                        </span>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#7c4dff', flexShrink: 0 }}>
+                          0{idx + 1}
+                        </span>
+                      </div>
+
+                      <h3 style={{ fontSize: '1.22rem', color: 'var(--ink-primary)', marginBottom: '10px', lineHeight: 1.35 }}>
+                        {project.title}
+                      </h3>
+
+                      <p style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginBottom: '18px', lineHeight: 1.6 }}>
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    <div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
+                        {project.tools.map((tool, i) => (
+                          <span key={i} style={{ background: 'var(--bg-tint)', color: '#3b5bfd', padding: '4px 10px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 600 }}>
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem', fontWeight: 700, color: '#3b5bfd' }}>
+                        View Case Details <ArrowUpRight size={17} />
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Slide 04: Training & Core Competency */}
+          <section id="training" className="slide-section">
+            <div className="slide-wrap">
+              <div className="reveal-item">
+                <span className="section-tag">03 / TRAINING &amp; COMPETENCIES</span>
+                <h2 className="section-heading">การอบรมและการพัฒนาทักษะที่เกี่ยวข้อง</h2>
+                <p className="section-desc" style={{ marginBottom: '40px' }}>
+                  หลักสูตรการเรียนรู้ด้านโปรแกรมมิ่ง วิทยาการข้อมูล การพัฒนาเว็บ และภาษาอังกฤษเพื่อเตรียมความพร้อมสู่ระดับปริญญาโท
+                </p>
+              </div>
+
+              <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '44px' }}>
+                {trainingsData.map((course, idx) => (
+                  <div key={idx} className="motion-card" style={{ padding: '26px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <Award size={20} color="#7c4dff" />
+                      <span style={{ fontSize: '0.78rem', fontWeight: 700, background: 'var(--bg-tint)', color: '#3b5bfd', padding: '3px 10px', borderRadius: '999px' }}>
+                        {course.period}
+                      </span>
+                    </div>
+                    <h3 style={{ fontSize: '1.1rem', color: 'var(--ink-primary)', marginBottom: '6px' }}>{course.title}</h3>
+                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: '#7c4dff', marginBottom: '8px' }}>{course.provider}</p>
+                    <p style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>{course.detail}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Proficiency Bars */}
+              <div className="reveal-item motion-card" style={{ padding: '32px' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)', marginBottom: '20px' }}>
+                  สรุประดับความถนัดเชิงทักษะ
+                </h3>
+                <div style={{ display: 'grid', gap: '18px' }}>
+                  {skillsBarData.map((sk, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        paddingBottom: idx < skillsBarData.length - 1 ? '16px' : 0,
+                        borderBottom: idx < skillsBarData.length - 1 ? '1px solid var(--line-soft)' : 'none'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', fontSize: '0.92rem', fontWeight: 700, marginBottom: '7px' }}>
+                        <span style={{ color: 'var(--ink-primary)' }}>{sk.name}</span>
+                        <span style={{ color: '#3b5bfd', flexShrink: 0 }}>{sk.level}%</span>
+                      </div>
+                      <div style={{ width: '100%', height: '8px', borderRadius: '999px', background: 'var(--bg-tint)', overflow: 'hidden', marginBottom: sk.description ? '8px' : 0 }}>
+                        <div style={{ width: `${sk.level}%`, height: '100%', borderRadius: '999px', background: 'var(--brand-grad)', transition: 'width 1s var(--ease-smooth)' }} />
+                      </div>
+                      {sk.description && (
+                        <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.55, color: 'var(--ink-secondary)' }}>
+                          {sk.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Slide 05: Study Plan & Return Impact */}
+          <section id="study" className="slide-section" style={{ borderBottom: 'none' }}>
+            <div className="slide-wrap">
+              <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'start' }}>
+                <div>
+                  <span className="section-tag">04 / STUDY PLAN &amp; IMPACT</span>
+                  <h2 className="section-heading">เป้าหมายการศึกษาต่อและการนำกลับมาต่อยอด</h2>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: '#3b5bfd', marginBottom: '12px' }}>
+                    <GraduationCap size={20} color="#7c4dff" />
+                    {studyPlanData.targetDegree}
+                  </p>
+                  <p className="section-desc" style={{ marginBottom: '20px' }}>
+                    {studyPlanData.leadSummary}
+                  </p>
+
+                  {/* ข้อจำกัดหน้างานปัจจุบัน */}
+                  <div className="motion-card" style={{ padding: '22px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#7c4dff', marginBottom: '10px' }}>
+                      โจทย์และข้อจำกัดที่พบจากการทำงานจริง
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '18px', display: 'grid', gap: '8px', fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                      {studyPlanData.currentChallenges.map((ch, i) => (
+                        <li key={i}>{ch}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Slide 05: Study Plan & Return Impact */}
-      <section id="study" className="slide-section" style={{ borderBottom: 'none' }}>
-        <div className="slide-wrap">
-          <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '44px', alignItems: 'start' }}>
-            <div>
-              <span className="section-tag">04 / STUDY PLAN &amp; IMPACT</span>
-              <h2 className="section-heading">เป้าหมายการศึกษาต่อและการนำกลับมาต่อยอด</h2>
-              <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: '#3b5bfd', marginBottom: '12px' }}>
-                <GraduationCap size={20} color="#7c4dff" />
-                {studyPlanData.targetDegree}
-              </p>
-              <p className="section-desc">
-                มุ่งนำความรู้ด้านข้อมูล เทคโนโลยี และระบบอัตโนมัติกลับมาพัฒนางานวิจัยและระบบบริหารจัดการของหน่วยงานให้ก้าวหน้ายิ่งขึ้น
-              </p>
-            </div>
-
-            <div className="motion-card" style={{ padding: '32px' }}>
-              {studyPlanData.objectives.map((obj, idx) => (
-                <div key={idx} style={{ display: 'flex', gap: '12px', marginBottom: idx === studyPlanData.objectives.length - 1 ? 0 : '18px' }}>
-                  <CheckCircle2 size={21} color="#3b5bfd" style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <p style={{ fontSize: '0.96rem', color: 'var(--ink-primary)' }}>{obj}</p>
+                {/* แนวทางการต่อยอดหลังสำเร็จการศึกษา */}
+                <div className="motion-card" style={{ padding: '32px' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#3b5bfd', marginBottom: '16px' }}>
+                    แนวทางการนำความรู้กลับมาพัฒนาราชวิทยาลัยจุฬาภรณ์
+                  </div>
+                  {studyPlanData.objectives.map((obj, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        gap: '12px',
+                        paddingBottom: idx === studyPlanData.objectives.length - 1 ? 0 : '16px',
+                        marginBottom: idx === studyPlanData.objectives.length - 1 ? 0 : '16px',
+                        borderBottom: idx === studyPlanData.objectives.length - 1 ? 'none' : '1px solid var(--line-soft)'
+                      }}
+                    >
+                      <CheckCircle2 size={21} color="#3b5bfd" style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <div>
+                        <div style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--ink-primary)', marginBottom: '4px' }}>
+                          {obj.title}
+                        </div>
+                        <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                          {obj.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {/* Footer */}
       <footer style={{ borderTop: '1px solid var(--line-soft)', padding: '28px 0', fontSize: '0.88rem', color: 'var(--ink-secondary)', background: 'rgba(255,255,255,0.75)' }}>
@@ -284,65 +536,6 @@ function App() {
           <span>Scholarship Portfolio Presentation • Built with React &amp; Vite</span>
         </div>
       </footer>
-
-      {/* Case Detail Modal */}
-      {selectedProject && (
-        <div
-          onClick={() => setSelectedProject(null)}
-          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.45)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 200 }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{ background: '#ffffff', maxWidth: '680px', width: '100%', borderRadius: '20px', padding: '32px', border: '1px solid var(--line-soft)', boxShadow: '0 24px 60px rgba(15,23,42,0.2)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}
-          >
-            <button
-              onClick={() => setSelectedProject(null)}
-              style={{ position: 'absolute', top: '20px', right: '20px', background: 'var(--bg-tint)', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer', color: 'var(--ink-primary)' }}
-            >
-              <X size={20} />
-            </button>
-
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#3b5bfd', letterSpacing: '0.08em' }}>
-              {selectedProject.category} • {selectedProject.year}
-            </span>
-            <h3 style={{ fontSize: '1.55rem', color: 'var(--ink-primary)', marginTop: '6px', marginBottom: '12px' }}>
-              {selectedProject.title}
-            </h3>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', background: 'var(--bg-page)', padding: '14px 16px', borderRadius: '12px', marginBottom: '20px', fontSize: '0.88rem' }}>
-              <div>
-                <div style={{ color: 'var(--ink-secondary)', fontSize: '0.78rem' }}>ROLE</div>
-                <strong style={{ color: 'var(--ink-primary)' }}>{selectedProject.role}</strong>
-              </div>
-              <div>
-                <div style={{ color: 'var(--ink-secondary)', fontSize: '0.78rem' }}>YEAR</div>
-                <strong style={{ color: 'var(--ink-primary)' }}>{selectedProject.year}</strong>
-              </div>
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <strong style={{ color: '#3b5bfd' }}>โจทย์และปัญหา (Problem):</strong>
-              <p style={{ marginTop: '4px', color: 'var(--ink-primary)' }}>{selectedProject.problem}</p>
-            </div>
-            <div style={{ marginBottom: '16px' }}>
-              <strong style={{ color: '#3b5bfd' }}>แนวทางการพัฒนา (Solution):</strong>
-              <p style={{ marginTop: '4px', color: 'var(--ink-primary)' }}>{selectedProject.solution}</p>
-            </div>
-            <div style={{ marginBottom: '22px' }}>
-              <strong style={{ color: '#3b5bfd' }}>ผลลัพธ์และประโยชน์ที่ได้รับ (Impact):</strong>
-              <p style={{ marginTop: '4px', color: 'var(--ink-primary)' }}>{selectedProject.impact}</p>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {selectedProject.tools.map((tool, i) => (
-                <span key={i} style={{ background: 'var(--bg-tint)', color: '#3b5bfd', padding: '5px 12px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 600 }}>
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
