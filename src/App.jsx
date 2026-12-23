@@ -93,6 +93,28 @@ function App() {
     };
   }, [selectedProject]);
 
+  const challengeCards = useMemo(() => {
+    if (Array.isArray(studyPlanData.challengeItems) && studyPlanData.challengeItems.length > 0) {
+      return studyPlanData.challengeItems;
+    }
+    return (studyPlanData.currentChallenges || []).map((text, idx) => ({
+      label: `ประเด็นที่ ${idx + 1}`,
+      text
+    }));
+  }, []);
+
+  const partSummary = studyPlanData.partSummary || {
+    eyebrow: 'EXECUTIVE SUMMARY',
+    title: 'บทสรุปความจำเป็นในการศึกษาต่อและทิศทางการขับเคลื่อนองค์กร',
+    statement:
+      'การพัฒนาจากประสบการณ์หน้างานและเครื่องมือเฉพาะหน้าช่วยให้เกิดต้นแบบที่ใช้งานได้จริง แต่การยกระดับสู่ฐานข้อมูลกลางที่ตรวจสอบย้อนกลับได้ รองรับ 11 ตัวชี้วัด และสร้างวัฒนธรรมข้อมูลให้บุคลากร จำเป็นต้องอาศัยองค์ความรู้เชิงโครงสร้างและคำแนะนำจากผู้เชี่ยวชาญในระดับปริญญาโท',
+    pillars: [
+      'แก้คอขวด 4 ด้านของระบบและรอบรายงาน',
+      'ต่อยอดระบบเดิม-ใหม่ + KM บุคลากร 5 แนวทาง',
+      'พร้อมส่งมอบมาตรฐานระยะยาวให้ราชวิทยาลัยจุฬาภรณ์'
+    ]
+  };
+
   return (
     <div style={{ width: '100%', minHeight: '100vh' }}>
       {/* Top Header */}
@@ -468,61 +490,156 @@ function App() {
           </section>
 
           {/* Slide 05: Study Plan & Return Impact */}
-          <section id="study" className="slide-section" style={{ borderBottom: 'none' }}>
-            <div className="slide-wrap">
-              <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'start' }}>
-                <div>
-                  <span className="section-tag">04 / STUDY PLAN &amp; IMPACT</span>
-                  <h2 className="section-heading">เป้าหมายการศึกษาต่อและการนำกลับมาต่อยอด</h2>
-                  <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: '#3b5bfd', marginBottom: '12px' }}>
-                    <GraduationCap size={20} color="#7c4dff" />
-                    {studyPlanData.targetDegree}
-                  </p>
-                  <p className="section-desc" style={{ marginBottom: '20px' }}>
+          <section id="study" className="slide-section" style={{ borderBottom: 'none', display: 'block' }}>
+            <div className="slide-wrap" style={{ display: 'grid', gap: '28px', width: '100%' }}>
+              {/* 1. Header แนวนอน + การ์ดรวมหลักสูตรและบทนำ (กว้างเต็มเท่าบล็อกอื่น) */}
+              <div className="reveal-item" style={{ width: '100%' }}>
+                <span className="section-tag">04 / STUDY PLAN &amp; IMPACT</span>
+                <h2 className="section-heading">เป้าหมายการศึกษาต่อและการนำกลับมาต่อยอด</h2>
+
+                <div
+                  className="motion-card"
+                  style={{
+                    width: '100%',
+                    maxWidth: 'none',
+                    boxSizing: 'border-box',
+                    padding: '24px 28px',
+                    marginTop: '14px'
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      width: '100%',
+                      fontSize: '1.02rem',
+                      fontWeight: 700,
+                      color: '#223d7e',
+                      background: 'rgba(34, 61, 126, 0.06)',
+                      borderLeft: '4px solid #f36c21',
+                      padding: '12px 18px',
+                      borderRadius: '0 10px 10px 0',
+                      marginBottom: '16px',
+                      lineHeight: 1.55,
+                      boxSizing: 'border-box'
+                    }}
+                  >
+                    <GraduationCap size={21} color="#223d7e" style={{ flexShrink: 0 }} />
+                    <span>{studyPlanData.targetDegree}</span>
+                  </div>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      width: '100%',
+                      maxWidth: 'none',
+                      fontSize: '0.98rem',
+                      color: 'var(--ink-secondary)',
+                      lineHeight: 1.78
+                    }}
+                  >
                     {studyPlanData.leadSummary}
                   </p>
+                </div>
+              </div>
 
-                  {/* ข้อจำกัดหน้างานปัจจุบัน */}
-                  <div className="motion-card" style={{ padding: '22px' }}>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#7c4dff', marginBottom: '10px' }}>
-                      โจทย์และข้อจำกัดที่พบจากการทำงานจริง
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: '18px', display: 'grid', gap: '8px', fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                      {studyPlanData.currentChallenges.map((ch, i) => (
-                        <li key={i}>{ch}</li>
-                      ))}
-                    </ul>
-                  </div>
+              {/* 2. แนวนอน (ซ้อนการ์ด 2:2): ปัญหาและข้อจำกัดที่พบจากการทำงาน */}
+              <div className="reveal-item challenges-card" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box' }}>
+                <div className="panel-header-row" style={{ marginBottom: '16px' }}>
+                  <h3 style={{ fontSize: '1.16rem', fontWeight: 700, color: '#223d7e' }}>
+                    ปัญหาและข้อจำกัดที่พบจากการทำงาน
+                  </h3>
+                  <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#f36c21' }}>
+                    {challengeCards.length} ด้านหลัก
+                  </span>
                 </div>
 
-                {/* แนวทางการต่อยอดหลังสำเร็จการศึกษา */}
-                <div className="motion-card" style={{ padding: '32px' }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#3b5bfd', marginBottom: '16px' }}>
-                    แนวทางการนำความรู้กลับมาพัฒนาราชวิทยาลัยจุฬาภรณ์
-                  </div>
-                  {studyPlanData.objectives.map((obj, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        gap: '12px',
-                        paddingBottom: idx === studyPlanData.objectives.length - 1 ? 0 : '16px',
-                        marginBottom: idx === studyPlanData.objectives.length - 1 ? 0 : '16px',
-                        borderBottom: idx === studyPlanData.objectives.length - 1 ? 'none' : '1px solid var(--line-soft)'
-                      }}
+                <div className="challenges-grid-2col" style={{ marginTop: 0, fontSize: '0.96rem', lineHeight: 1.7 }}>
+                  {challengeCards.map((item, idx) => (
+                    <article
+                      key={item.label || idx}
+                      className="challenge-tile"
+                      style={{ padding: '20px 22px' }}
                     >
-                      <CheckCircle2 size={21} color="#3b5bfd" style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <div>
-                        <div style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--ink-primary)', marginBottom: '4px' }}>
-                          {obj.title}
-                        </div>
-                        <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                          {obj.detail}
-                        </p>
-                      </div>
-                    </div>
+                      <div className="challenge-index" style={{ fontSize: '0.82rem' }}>0{idx + 1}</div>
+                      <h4 style={{ fontSize: '1.04rem', lineHeight: 1.45, marginBottom: '8px' }}>{item.label}</h4>
+                      <p style={{ fontSize: '0.95rem', lineHeight: 1.7, margin: 0 }}>{item.text}</p>
+                    </article>
                   ))}
                 </div>
+              </div>
+
+              {/* 3. แนวนอน (ซ้อนการ์ด 2:2 + ข้อ 5 เต็มแถว): แนวทางการนำความรู้กลับมาพัฒนาราชวิทยาลัยจุฬาภรณ์ */}
+              <div className="reveal-item objectives-panel" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box' }}>
+                <div className="panel-header-row" style={{ marginBottom: '16px' }}>
+                  <h3 style={{ fontSize: '1.16rem', fontWeight: 700, color: '#223d7e' }}>
+                    แนวทางการนำความรู้กลับมาพัฒนาราชวิทยาลัยจุฬาภรณ์
+                  </h3>
+                  <span
+                    style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      background: 'var(--bg-tint)',
+                      color: '#223d7e',
+                      padding: '4px 12px',
+                      borderRadius: '999px'
+                    }}
+                  >
+                    {studyPlanData.objectives.length} แนวทางหลัก
+                  </span>
+                </div>
+
+                <div className="objectives-grid" style={{ marginTop: 0 }}>
+                  {studyPlanData.objectives.map((obj, idx) => {
+                    const isLastOdd =
+                      studyPlanData.objectives.length % 2 === 1 &&
+                      idx === studyPlanData.objectives.length - 1;
+
+                    return (
+                      <article
+                        key={idx}
+                        className={`objective-card ${isLastOdd ? 'is-full' : ''}`}
+                        style={{ padding: '20px 22px' }}
+                      >
+                        <CheckCircle2
+                          size={22}
+                          color={isLastOdd ? '#f36c21' : '#223d7e'}
+                          style={{ flexShrink: 0, marginTop: '2px' }}
+                        />
+                        <div>
+                          <h4 style={{ fontSize: '1.04rem', fontWeight: 700, color: 'var(--ink-primary)', marginBottom: '6px', lineHeight: 1.48 }}>
+                            {obj.title}
+                          </h4>
+                          <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--ink-secondary)', lineHeight: 1.7 }}>
+                            {obj.detail}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4. แนวนอน: กล่องสรุปปิดพาร์ท */}
+              <div className="reveal-item part-summary-banner" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box' }}>
+                <div>
+                  <div className="summary-tag" style={{ marginBottom: '6px' }}>
+                    {partSummary.eyebrow}
+                  </div>
+                  <h3 style={{ margin: '0 0 10px', fontSize: '1.22rem', fontWeight: 700, color: '#ffffff', lineHeight: 1.42 }}>
+                    {partSummary.title}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.96rem', lineHeight: 1.72, color: 'rgba(255, 255, 255, 0.94)' }}>
+                    {partSummary.statement}
+                  </p>
+                </div>
+
+                <ul className="summary-pillars" style={{ fontSize: '0.94rem', lineHeight: 1.6 }}>
+                  {(partSummary.pillars || []).map((pillar) => (
+                    <li key={pillar}>{pillar}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           </section>
@@ -532,8 +649,8 @@ function App() {
       {/* Footer */}
       <footer style={{ borderTop: '1px solid var(--line-soft)', padding: '28px 0', fontSize: '0.88rem', color: 'var(--ink-secondary)', background: 'rgba(255,255,255,0.75)' }}>
         <div className="slide-wrap" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <span>© 2026 {profileData.name}</span>
-          <span>Scholarship Portfolio Presentation • Built with React &amp; Vite</span>
+          <span>© {new Date().getFullYear()} Yuttapong Sriprasom • All Rights Reserved.</span>
+          <span>Scholarship Portfolio Presentation • Chulabhorn Royal Academy</span>
         </div>
       </footer>
     </div>

@@ -6,12 +6,16 @@
   --ink-secondary: #475569;
   --brand-blue: #3b5bfd;
   --brand-violet: #7c4dff;
+  --brand-navy: #223d7e;
+  --brand-orange: #f36c21;
   --brand-grad: linear-gradient(90deg, #3b5bfd 0%, #7c4dff 55%, #06b6d4 100%);
   --line-soft: rgba(59, 91, 253, 0.12);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -56,7 +60,6 @@ body {
 .section-tag {
   font-size: 0.78rem;
   font-weight: 700;
-  /* letter-spacing: 0.18em; */
   text-transform: uppercase;
   color: var(--brand-blue);
   margin-bottom: 10px;
@@ -254,8 +257,197 @@ body {
   }
 }
 
+/* Study Plan & Balanced 3-Zone Layout */
+.study-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.study-top-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.target-degree-pill {
+  display: inline-block;
+  margin: 12px 0 16px;
+  padding: 8px 14px;
+  border-left: 4px solid var(--brand-orange);
+  background: rgba(34, 61, 126, 0.06);
+  color: var(--brand-navy);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 0 10px 10px 0;
+}
+
+.challenges-card,
+.objectives-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.panel-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.challenges-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.challenge-tile {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-page);
+  border: 1px solid var(--line-soft);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.challenge-index {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brand-orange);
+}
+
+.challenge-tile h4 {
+  margin: 2px 0 6px;
+  font-size: 0.95rem;
+  color: var(--brand-navy);
+}
+
+.challenge-tile p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.objectives-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.objective-card {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: #fcfdff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.objective-card.is-full {
+  grid-column: 1 / -1;
+  background: rgba(34, 61, 126, 0.04);
+  border-color: rgba(34, 61, 126, 0.22);
+}
+
+.objective-num {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--brand-navy);
+  color: #ffffff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.part-summary-banner {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--brand-navy) 0%, #15254d 100%);
+  color: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.summary-tag {
+  color: var(--brand-orange);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.summary-pillars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.summary-pillars li {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--brand-orange);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 960px) {
+  .study-top-grid,
+  .challenges-grid-2col,
+  .objectives-grid,
+  .part-summary-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .objective-card.is-full {
+    grid-column: auto;
+  }
+}
+
 button,
 .btn-ghost-soft,
 .btn-primary-grad {
   font-family: 'Bai Jamjuree', sans-serif;
+}
+
+@media print {
+  nav,
+  .side-dots {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .slide-section {
+    min-height: auto !important;
+    padding: 24px 0 !important;
+    display: block !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .motion-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
 }
