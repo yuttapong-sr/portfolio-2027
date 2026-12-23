@@ -82,7 +82,7 @@ export const skillsBarData = [
     description: "พื้นฐานเศรษฐศาสตร์และสถิติจากระดับปริญญาตรี พร้อมต่อยอดสู่การวิเคราะห์เชิงพยากรณ์และโมเดลในระดับ ป.โท"
   },
   {
-    name: "Data Pipeline, ETL & Data Planning (Python / Power Query)",
+    name: "Data Pipeline, GUI & Data Planning (Python / Power Query)",
     level: 40,
     description: "วางแผนจัดการข้อมูล ออกแบบท่อส่งข้อมูล (เช่น Scopus API) ทำความสะอาดข้อมูล ขจัดข้อมูลซ้ำ และทำ Quartile Mapping"
   },
@@ -167,7 +167,7 @@ export const trainingsData = [
 export const projectsData = [
   {
     id: "scopus-sync",
-    category: "PYTHON • SCOPUS API • ETL",
+    category: "PYTHON • SCOPUS API • GUI",
     year: "2026",
     role: "Data Pipeline & Automation Developer",
     title: "Scopus Sync — Research Data Pipeline",
@@ -290,7 +290,7 @@ export const projectsData = [
 
 export const studyPlanData = {
   targetDegree:
-    "ปริญญาโท สาขาวิทยาการข้อมูล (Data Science) เทคโนโลยีสารสนเทศ (Information Technology) หรือสาขาวิชาที่เกี่ยวข้อง",
+    "ปริญญาโท สาขาวิทยาการข้อมูล (Data Science), เทคโนโลยีสารสนเทศ (Information Technology) หรือสาขาวิชาที่เกี่ยวข้องที่มีชื่อเรียกเป็นอย่างอื่น",
   leadSummary:
     "ในฐานะสถาบันอุดมศึกษาและหน่วยงานหลักด้านการผลิตผลงานวิจัยของประเทศ ราชวิทยาลัยจุฬาภรณ์ต้องขับเคลื่อนการตัดสินใจและติดตามยุทธศาสตร์ด้วยข้อมูลที่มีความน่าเชื่อถือสูง ปัจจุบันแม้จะมีการพัฒนาระบบต้นแบบและท่อส่งข้อมูลอัตโนมัติในระดับหนึ่งแล้ว แต่การอาศัยประสบการณ์หน้างานและการเรียนรู้ด้วยตนเองเพียงอย่างเดียวยังไม่เพียงพอต่อความซับซ้อนของข้อมูลและตัวชี้วัดที่กำลังขยายตัว จึงมีความจำเป็นอย่างยิ่งที่จะต้องศึกษาต่อระดับปริญญาโท เพื่อนำหลักการ Data Science และ Data Engineering ที่เป็นระบบกลับมาวางโครงสร้างพื้นฐานข้อมูลวิจัยให้องค์กรเติบโตได้อย่างยั่งยืน",
   challengeItems: [
