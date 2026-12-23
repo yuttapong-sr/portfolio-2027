@@ -158,7 +158,7 @@ export const trainingsData = [
   {
     period: "Nov 2025",
     hours: "รวม 36 ชั่วโมง",
-    title: "Data Science Foundations",
+    title: "Data Science Foundations (18 Sessions)",
     provider: "Chulalongkorn Business School × PeopleDot",
     detail: "พื้นฐานวิทยาการข้อมูล การวิเคราะห์ข้อมูล และเครื่องมือเชิงสถิติ"
   }
