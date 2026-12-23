@@ -338,7 +338,7 @@ function App() {
                 <span className="section-tag">01 / WORK &amp; RESPONSIBILITIES</span>
                 <h2 className="section-heading">รายละเอียดการทำงานและภาระงาน</h2>
                 <p className="section-desc" style={{ marginBottom: '36px' }}>
-                  ขยายความจากภาระงานหลักทั้ง 4 ด้านในหน้า Intro สู่การปฏิบัติงานจริงด้านข้อมูลวิจัย ตัวชี้วัด ระบบสารสนเทศ และการรายงานตามรอบเวลา
+                  การบริหารจัดการข้อมูลวิจัย ตัวชี้วัดเชิงยุทธศาสตร์ และระบบสารสนเทศตามภาระงานหลักของหน่วยงาน
                 </p>
               </div>
 
@@ -379,7 +379,7 @@ function App() {
                 <span className="section-tag">02 / SELECTED WORK</span>
                 <h2 className="section-heading">ผลงานและระบบงานที่พัฒนา</h2>
                 <p className="section-desc" style={{ marginBottom: '36px' }}>
-                  คัดสรรระบบงานที่พัฒนาขึ้นจริง คลิกที่การ์ดผลงานเพื่อเปิดดูรายละเอียดเชิงลึก โจทย์การทำงาน แนวทางแก้ไข และผลลัพธ์ที่ได้
+                  พัฒนาระบบ GUI, Web App และจัดระเบียบข้อมูล เพื่อลดงานซ้ำซ้อนและเพิ่มประสิทธิภาพการรายงาน
                 </p>
               </div>
 
@@ -435,8 +435,8 @@ function App() {
               <div className="reveal-item">
                 <span className="section-tag">03 / TRAINING &amp; COMPETENCIES</span>
                 <h2 className="section-heading">การอบรมและการพัฒนาทักษะที่เกี่ยวข้อง</h2>
-                <p className="section-desc" style={{ marginBottom: '40px' }}>
-                  หลักสูตรการเรียนรู้ด้านโปรแกรมมิ่ง วิทยาการข้อมูล การพัฒนาเว็บ และภาษาอังกฤษเพื่อเตรียมความพร้อมสู่ระดับปริญญาโท
+                <p className="section-desc" style={{ marginBottom: '36px' }}>
+                  เสริมสร้างทักษะด้าน Data Science, Python และ Full-Stack Web เพื่อยกระดับประสิทธิภาพการดำเนินงานตามภารกิจหลัก
                 </p>
               </div>
 
@@ -496,6 +496,9 @@ function App() {
               <div className="reveal-item" style={{ width: '100%' }}>
                 <span className="section-tag">04 / STUDY PLAN &amp; IMPACT</span>
                 <h2 className="section-heading">เป้าหมายการศึกษาต่อและการนำกลับมาต่อยอด</h2>
+                <p className="section-desc" style={{ marginBottom: '36px' }}>
+                  ยกระดับองค์ความรู้และความเชี่ยวชาญ เพื่อพัฒนาและขับเคลื่อนองค์กรสู่ Data-Driven Organization
+                </p>
 
                 <div
                   className="motion-card"
@@ -504,7 +507,7 @@ function App() {
                     maxWidth: 'none',
                     boxSizing: 'border-box',
                     padding: '24px 28px',
-                    marginTop: '14px'
+                    marginTop: '18px'
                   }}
                 >
                   <div
