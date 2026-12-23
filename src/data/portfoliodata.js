@@ -143,18 +143,21 @@ export const responsibilitiesData = [
 export const trainingsData = [
   {
     period: "Nov 2026 - Feb 2027",
+    hours: "รวม 156 ชั่วโมง",
     title: "Full-Stack Web Development for the AI Era (26 Sessions)",
     provider: "โครงการบัณฑิตพันธุ์ใหม่",
     detail: "พัฒนาเว็บแอปพลิเคชันยุคใหม่และประยุกต์ใช้เครื่องมือ AI"
   },
   {
     period: "Oct 2026",
-    title: "Discovery Piscine: Core Python Programming",
+    hours: "รวม 30 ชั่วโมง",
+    title: "Discovery Piscine: Core Python Programming (5 Sessions)",
     provider: "42 Bangkok @ KMITL Ladkrabang",
     detail: "ฝึกเขียน Python แบบเข้มข้นและแก้ปัญหาเชิงระบบ"
   },
   {
     period: "Nov 2025",
+    hours: "รวม 36 ชั่วโมง",
     title: "Data Science Foundations",
     provider: "Chulalongkorn Business School × PeopleDot",
     detail: "พื้นฐานวิทยาการข้อมูล การวิเคราะห์ข้อมูล และเครื่องมือเชิงสถิติ"

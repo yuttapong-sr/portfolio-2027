@@ -442,16 +442,44 @@ function App() {
 
               <div className="reveal-item" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '44px' }}>
                 {trainingsData.map((course, idx) => (
-                  <div key={idx} className="motion-card" style={{ padding: '26px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                      <Award size={20} color="#7c4dff" />
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, background: 'var(--bg-tint)', color: '#3b5bfd', padding: '3px 10px', borderRadius: '999px' }}>
-                        {course.period}
-                      </span>
+                  <div
+                    key={idx}
+                    className="motion-card"
+                    style={{
+                      padding: '26px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                        <Award size={20} color="#7c4dff" />
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, background: 'var(--bg-tint)', color: '#3b5bfd', padding: '3px 10px', borderRadius: '999px' }}>
+                          {course.period}
+                        </span>
+                      </div>
+                      <h3 style={{ fontSize: '1.1rem', color: 'var(--ink-primary)', marginBottom: '6px' }}>{course.title}</h3>
+                      <p style={{ fontSize: '0.86rem', fontWeight: 600, color: '#7c4dff', marginBottom: '8px' }}>{course.provider}</p>
+                      <p style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', marginBottom: course.hours ? '16px' : 0 }}>{course.detail}</p>
                     </div>
-                    <h3 style={{ fontSize: '1.1rem', color: 'var(--ink-primary)', marginBottom: '6px' }}>{course.title}</h3>
-                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: '#7c4dff', marginBottom: '8px' }}>{course.provider}</p>
-                    <p style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>{course.detail}</p>
+
+                    {course.hours && (
+                      <div
+                        style={{
+                          paddingTop: '12px',
+                          borderTop: '1px solid var(--line-soft)',
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          alignItems: 'center',
+                          fontSize: '0.82rem',
+                          fontWeight: 700,
+                          color: '#3b5bfd'
+                        }}
+                      >
+                        {course.hours}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
