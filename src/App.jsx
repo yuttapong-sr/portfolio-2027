@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Award, Briefcase, CheckCircle2, GraduationCap } from 'lucide-react';
 import ProjectDetailPage from './components/ProjectDetailPage';
+import { calculateExperienceSummary } from './utils/tenure';
 import {
   profileData,
   backgroundData,
@@ -31,6 +32,11 @@ function App() {
 
   const selectedProject = useMemo(
     () => projectsData.find((p) => String(p.id) === String(selectedProjectId)) || null,
+    [selectedProjectId]
+  );
+
+  const tenureSummary = useMemo(
+    () => calculateExperienceSummary(backgroundData?.experience || [], new Date()),
     [selectedProjectId]
   );
 
@@ -246,7 +252,7 @@ function App() {
                         </div>
 
                         <div style={{ display: 'grid', gap: '16px' }}>
-                          {backgroundData.experience?.map((exp, i) => (
+                          {tenureSummary.items.map((exp, i) => (
                             <div
                               key={i}
                               style={{
@@ -269,7 +275,8 @@ function App() {
                                   borderRadius: '999px'
                                 }}
                               >
-                                {exp.period}
+                                {exp.periodLabel || exp.period}
+                                {exp.durationText ? ` (${exp.durationText})` : ''}
                               </span>
 
                               <strong style={{ fontSize: '0.96rem', color: 'var(--ink-primary)', lineHeight: 1.45 }}>
@@ -297,7 +304,7 @@ function App() {
                         </div>
                       </div>
 
-                      {backgroundData.tenureSummary && (
+                      {tenureSummary && (
                         <div
                           style={{
                             paddingTop: '14px',
@@ -312,10 +319,10 @@ function App() {
                           }}
                         >
                           <span style={{ color: 'var(--ink-secondary)' }}>
-                            ตำแหน่งปัจจุบัน: <strong style={{ color: '#3b5bfd' }}>{backgroundData.tenureSummary.currentRoleTenure}</strong>
+                            ตำแหน่งปัจจุบัน: <strong style={{ color: '#3b5bfd' }}>{tenureSummary.currentRoleTenure}</strong>
                           </span>
                           <span style={{ color: 'var(--ink-secondary)' }}>
-                            รวม: <strong style={{ color: '#7c4dff' }}>{backgroundData.tenureSummary.totalTenure}</strong>
+                            รวม: <strong style={{ color: '#7c4dff' }}>{tenureSummary.totalTenure} (ณ {tenureSummary.asOfLabel})</strong>
                           </span>
                         </div>
                       )}

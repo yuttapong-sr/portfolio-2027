@@ -41,32 +41,38 @@ export const backgroundData = {
     }
   ],
   experience: [
-    {
-      period: "1 ต.ค. 2567 – ปัจจุบัน (2 ปี 2 เดือน)",
-      role: "เจ้าหน้าที่บริหารข้อมูลวิจัย",
-      organization: "สำนักบริหารวิจัยและนวัตกรรม ราชวิทยาลัยจุฬาภรณ์",
-      subUnit: "(งานบริหารยุทธศาสตร์การวิจัยและบริหารความเสี่ยง)",
-      current: true
-    },
-    {
-      period: "17 ม.ค. 2567 – 30 ก.ย. 2567 (8 เดือน)",
-      role: "เจ้าหน้าที่บริหารงานทั่วไป",
-      organization: "ศูนย์บริการการศึกษา มหาวิทยาลัยวลัยลักษณ์",
-      current: false
-    },
-    {
-      period: "1 พ.ย. 2564 – 15 ม.ค. 2567 (2 ปี 2 เดือน)",
-      role: "เจ้าหน้าที่ศูนย์เครือข่าย สทศ. ประจำมหาวิทยาลัยวลัยลักษณ์",
-      organization: "สถาบันทดสอบทางการศึกษาแห่งชาติ (องค์การมหาชน)",
-      current: false
+  {
+    periodLabel: "1 ต.ค. 2567 — ปัจจุบัน",
+    startDate: "2024-10-01",
+    endDate: null, // null = ปัจจุบัน (ใช้วันที่ปัจจุบันอัตโนมัติ)
+    current: true,
+    organization: "สำนักบริหารวิจัยและนวัตกรรม ราชวิทยาลัยจุฬาภรณ์",
+    subUnit: "(งานบริหารยุทธศาสตร์การวิจัยและบริหารความเสี่ยง)",
+    role: "เจ้าหน้าที่บริหารข้อมูลวิจัย"
+  },
+  {
+    periodLabel: "17 ม.ค. 2567 — 30 ก.ย. 2567",
+    startDate: "2024-01-17",
+    endDate: "2024-09-30",
+    current: false,
+    organization: "ศูนย์บริการการศึกษา มหาวิทยาลัยวลัยลักษณ์",
+    role: "เจ้าหน้าที่บริหารงานทั่วไป"
+  },
+  {
+        periodLabel: "1 พ.ย. 2564 — 15 ม.ค. 2567",
+        startDate: "2021-11-01",
+        endDate: "2024-01-15",
+        current: false,
+        organization: "สถาบันทดสอบทางการศึกษาแห่งชาติ (องค์การมหาชน)",
+        role: "เจ้าหน้าที่ศูนย์เครือข่าย สทศ. ประจำมหาวิทยาลัยวลัยลักษณ์"
+      }
+    ],
+    tenureSummary: {
+      currentRoleTenure: "2 ปี 2 เดือน",
+      totalTenure: "ประมาณ 5 ปี 3 เดือน (ณ ธ.ค. 2569)",
+      startDateCurrent: "2024-10-01"
     }
-  ],
-  tenureSummary: {
-    currentRoleTenure: "2 ปี 2 เดือน",
-    totalTenure: "ประมาณ 5 ปี 3 เดือน (ณ ธ.ค. 2569)",
-    startDateCurrent: "2024-10-01"
-  }
-};
+  };
 
 export const statsData = [
   { label: "Corporate KPI ปัจจุบัน (2568–2570)", value: "5" },
@@ -79,37 +85,37 @@ export const skillsBarData = [
   {
     name: "Economics & Statistics Foundations (B.Econ)",
     level: 75,
-    description: "พื้นฐานเศรษฐศาสตร์และสถิติจากระดับปริญญาตรี พร้อมต่อยอดสู่การวิเคราะห์เชิงพยากรณ์และโมเดลในระดับ ป.โท"
+    description: "พื้นฐานเศรษฐศาสตร์และสถิติจากระดับปริญญาตรี สำหรับการวิเคราะห์ข้อมูลเชิงปริมาณและการสร้างแบบจำลอง"
   },
   {
     name: "Data Pipeline, GUI & Data Planning (Python / Power Query)",
-    level: 40,
-    description: "วางแผนจัดการข้อมูล ออกแบบท่อส่งข้อมูล (เช่น Scopus API) ทำความสะอาดข้อมูล ขจัดข้อมูลซ้ำ และทำ Quartile Mapping"
+    level: 32,
+    description: "วางแผนจัดการข้อมูล พัฒนาท่อส่งข้อมูล (Scopus API) ทำความสะอาดข้อมูล ขจัดข้อมูลซ้ำ และทำ Quartile Mapping"
   },
   {
     name: "Database & Data Management (PostgreSQL / Supabase / Server)",
-    level: 48,
-    description: "ออกแบบโครงสร้างตาราง เชื่อมต่อฐานข้อมูล เก็บประวัติการใช้งาน (Audit Log) และดูแลความสอดคล้องของข้อมูล"
+    level: 38,
+    description: "ออกแบบโครงสร้างตาราง เชื่อมต่อฐานข้อมูล เก็บประวัติการใช้งาน (Audit Log) และดูแลความถูกต้องของข้อมูล"
   },
   {
     name: "Data Visualization (Power BI)",
-    level: 63,
-    description: "จัดทำแดชบอร์ดรายงานผลงานวิจัยและตัวชี้วัด ตั้งค่ารอบรีเฟรชข้อมูล"
+    level: 72,
+    description: "จัดทำแดชบอร์ดรายงานผลงานวิจัยและตัวชี้วัดเชิงยุทธศาสตร์ พร้อมตั้งค่ารอบการรีเฟรชข้อมูลอัตโนมัติ"
   },
   {
-    name: "HTML/CSS/JS (Web Foundations)",
-    level: 65,
-    description: "จัดโครงสร้างหน้าเว็บ พอร์ทัลข้อมูล และสคริปต์ฝั่งไคลเอนต์สำหรับงานเผยแพร่และระบบสารสนเทศของหน่วยงาน"
+    name: "Frontend & UI (HTML / CSS / JS, React)",
+    level: 62,
+    description: "จัดโครงสร้างหน้าเว็บ พอร์ทัลข้อมูล คอมโพเนนต์ และสคริปต์ฝั่งไคลเอนต์สำหรับระบบสารสนเทศของหน่วยงาน"
   },
   {
-    name: "React / Node.js / GAS (Web App & Full-Stack)",
-    level: 45,
-    description: "พัฒนาเว็บแอปพลิเคชัน รายงาน และเชื่อมต่อ API เบื้องต้น อยู่ระหว่างยกระดับเพิ่มเติม"
+    name: "Backend & Workflow Scripting (GAS, API, Node.js)",
+    level: 35,
+    description: "พัฒนาเว็บแอปพลิเคชัน ระบบรายงาน และสคริปต์อัตโนมัติด้วย Google Apps Script รวมถึงการเชื่อมต่อ API เบื้องต้น"
   },
   {
     name: "C Programming (No Prior Background)",
     level: 10,
-    description: "ยังไม่มีความรู้เชิงปฏิบัติในภาษานี้ เป็นจุดที่ตั้งใจเติมเต็มและเรียนรู้เพิ่มเติมในอนาคต"
+    description: "ยังไม่มีประสบการณ์เชิงปฏิบัติในภาษานี้ เป็นพื้นฐานด้านระบบที่ตั้งใจศึกษาเพิ่มเติม"
   }
 ];
 
